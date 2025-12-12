@@ -1,0 +1,570 @@
+{
+  "info": {
+    "name": "Novacorsa Bidding Service API",
+    "description": "REST API collection for managing car bidding entries. This service handles the creation of car bidding entries and provides image upload URLs that point to the main NovaCorsa backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:8081",
+      "type": "string",
+      "description": "Base URL for the bidding backend service"
+    },
+    {
+      "key": "mainBackendUrl",
+      "value": "https://localhost:8080",
+      "type": "string",
+      "description": "Base URL for the main backend (for image uploads)"
+    },
+    {
+      "key": "biddingId",
+      "value": "",
+      "type": "string",
+      "description": "Bidding ID returned from create car bidding request"
+    },
+    {
+      "key": "folderId",
+      "value": "",
+      "type": "string",
+      "description": "Folder ID for image uploads (returned from create car bidding request)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Health check endpoint - Returns service status to verify the bidding backend server is running."
+          },
+          "response": []
+        },
+        {
+          "name": "Hello",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hello",
+              "host": ["{{baseUrl}}"],
+              "path": ["hello"]
+            },
+            "description": "Alternative health check endpoint - Returns service status."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Car Bidding",
+      "item": [
+        {
+          "name": "Get All Car Biddings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (starts from 1)",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of items per page (max 100)",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Returns a paginated list of all car bidding entries. Results are sorted by created_at in descending order (newest first). Each entry includes make, model, expected_price, kilometers_driven, ownership_details, location, folder_id, created_at, and status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Car Biddings - Page 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars?page=2&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Get second page of car biddings with 5 items per page."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Active Car Biddings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars?status=active&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "Filter by status (active, closed, pending)",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Returns only active car bidding entries. Valid status values: active, closed, pending."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Closed Car Biddings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars?status=closed&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "closed",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Returns only closed car bidding entries."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - Toyota Camry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extract bidding_id and folder_id from response",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.bidding_id) {",
+                  "        pm.collectionVariables.set('biddingId', response.bidding_id);",
+                  "        console.log('Bidding ID saved:', response.bidding_id);",
+                  "    }",
+                  "    if (response.folder_id) {",
+                  "        pm.collectionVariables.set('folderId', response.folder_id);",
+                  "        console.log('Folder ID saved:', response.folder_id);",
+                  "    }",
+                  "    if (response.image_upload_url) {",
+                  "        console.log('Image upload URL:', response.image_upload_url);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"Camry\",\n  \"expected_price\": 25000.00,\n  \"kilometers_driven\": 50000,\n  \"ownership_details\": \"First Owner\",\n  \"location\": \"Mumbai, India\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Creates a new car bidding entry for a Toyota Camry. All fields (make, model, expected_price, kilometers_driven, ownership_details, location) are mandatory. Returns bidding_id, folder_id, and image_upload_url. Use the returned image_upload_url to upload images via the main backend's TUS protocol endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - Honda Civic",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extract bidding_id and folder_id from response",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.bidding_id) {",
+                  "        pm.collectionVariables.set('biddingId', response.bidding_id);",
+                  "    }",
+                  "    if (response.folder_id) {",
+                  "        pm.collectionVariables.set('folderId', response.folder_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Honda\",\n  \"model\": \"Civic\",\n  \"expected_price\": 18000.00,\n  \"kilometers_driven\": 35000,\n  \"ownership_details\": \"Second Owner\",\n  \"location\": \"Delhi, India\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Creates a new car bidding entry for a Honda Civic with second ownership details."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - BMW 3 Series",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extract bidding_id and folder_id from response",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.bidding_id) {",
+                  "        pm.collectionVariables.set('biddingId', response.bidding_id);",
+                  "    }",
+                  "    if (response.folder_id) {",
+                  "        pm.collectionVariables.set('folderId', response.folder_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"BMW\",\n  \"model\": \"3 Series\",\n  \"expected_price\": 45000.00,\n  \"kilometers_driven\": 25000,\n  \"ownership_details\": \"First Owner\",\n  \"location\": \"Bangalore, India\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Creates a new car bidding entry for a BMW 3 Series with premium pricing."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - Maruti Swift",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extract bidding_id and folder_id from response",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.bidding_id) {",
+                  "        pm.collectionVariables.set('biddingId', response.bidding_id);",
+                  "    }",
+                  "    if (response.folder_id) {",
+                  "        pm.collectionVariables.set('folderId', response.folder_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Maruti Suzuki\",\n  \"model\": \"Swift\",\n  \"expected_price\": 550000.00,\n  \"kilometers_driven\": 60000,\n  \"ownership_details\": \"Third Owner\",\n  \"location\": \"Pune, India\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Creates a new car bidding entry for a Maruti Swift with Indian pricing (in rupees)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - Missing Required Field",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"Camry\",\n  \"expected_price\": 25000.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Example of a request with missing required fields (kilometers_driven, ownership_details, location). This should return a 400 Bad Request error."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Car Bidding Entry - Invalid Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"\",\n  \"model\": \"Camry\",\n  \"expected_price\": 25000.00,\n  \"kilometers_driven\": 50000,\n  \"ownership_details\": \"First Owner\",\n  \"location\": \"Mumbai, India\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bidding/cars",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bidding", "cars"]
+            },
+            "description": "Example of a request with empty make field. This should return a 400 Bad Request error."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Image Upload (Main Backend)",
+      "item": [
+        {
+          "name": "TUS Server Capabilities (OPTIONS)",
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}"]
+            },
+            "description": "Returns TUS protocol server capabilities from the main backend. Use the folder_id returned from the create car bidding request. Check Tus-Max-Size header for maximum upload size."
+          },
+          "response": []
+        },
+        {
+          "name": "Create TUS Upload",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Extract upload_id from Location header",
+                  "if (pm.response.code === 201) {",
+                  "    const location = pm.response.headers.get('Location');",
+                  "    if (location) {",
+                  "        const uploadId = location.split('/').pop();",
+                  "        pm.collectionVariables.set('uploadId', uploadId);",
+                  "        console.log('Upload ID saved:', uploadId);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Upload-Length",
+                "value": "245000",
+                "description": "Total size of the upload in bytes"
+              },
+              {
+                "key": "Upload-Metadata",
+                "value": "filename Y2FyLWltYWdlLmpwZw==,filetype image/jpeg",
+                "description": "Base64 encoded metadata (filename, filetype). Example: car-image.jpg encoded as Y2FyLWltYWdlLmpwZw=="
+              },
+              {
+                "key": "Tus-Resumable",
+                "value": "1.0.0",
+                "description": "TUS protocol version"
+              }
+            ],
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}"]
+            },
+            "description": "Creates a new resumable upload session using the TUS protocol on the main backend. Use the folder_id returned from the create car bidding request. The image_upload_url from the bidding response points to this endpoint. Returns Location header with upload_id. Save the upload_id from Location header for subsequent requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Upload Status (HEAD)",
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}/{{uploadId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}", "{{uploadId}}"]
+            },
+            "description": "Returns the current offset of an upload (how many bytes have been uploaded). Check Upload-Offset and Upload-Length headers."
+          },
+          "response": []
+        },
+        {
+          "name": "Append Data to Upload (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Upload-Offset",
+                "value": "0",
+                "description": "Current offset in bytes (must match server's current offset)"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/offset+octet-stream",
+                "description": "Must be application/offset+octet-stream"
+              },
+              {
+                "key": "Tus-Resumable",
+                "value": "1.0.0"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": ""
+              },
+              "options": {
+                "raw": {
+                  "language": "plaintext"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}/{{uploadId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}", "{{uploadId}}"]
+            },
+            "description": "Appends chunk data to an existing upload at the specified offset. Use HEAD request first to get current Upload-Offset. Upload binary data in body. Can be called multiple times to upload in chunks. When Upload-Offset equals Upload-Length, upload is complete."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Upload (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Tus-Resumable",
+                "value": "1.0.0"
+              }
+            ],
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}/{{uploadId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}", "{{uploadId}}"]
+            },
+            "description": "Cancels and deletes an in-progress upload. Removes temporary files."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Images from Folder",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mainBackendUrl}}/api/images/{{folderId}}",
+              "host": ["{{mainBackendUrl}}"],
+              "path": ["api", "images", "{{folderId}}"]
+            },
+            "description": "Returns metadata for all images in a car bidding entry's image folder. Use the folder_id returned from the create car bidding request."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

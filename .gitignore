@@ -1,0 +1,7 @@
+/build
+/cert.pem
+/key.pem
+/server.log
+*.o
+*.a
+

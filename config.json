@@ -1,0 +1,5 @@
+{
+    "mongo_uri": "mongodb://localhost:27017",
+    "main_backend_url": "https://localhost:8080"
+}
+
